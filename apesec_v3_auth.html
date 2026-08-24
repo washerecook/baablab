@@ -1,0 +1,544 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Space Mono',monospace;background:#000;color:#fff;min-height:100vh;overflow-x:hidden;cursor:crosshair}
+canvas#bg{position:fixed;inset:0;z-index:0}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.13) 2px,rgba(0,0,0,.13) 4px);animation:scan 8s linear infinite}
+@keyframes scan{to{background-position:0 100px}}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.88) 100%)}
+#cur{position:fixed;width:16px;height:16px;border:1px solid #fff;border-radius:50%;pointer-events:none;z-index:999;transition:transform .1s;mix-blend-mode:difference}
+.corner{position:fixed;width:18px;height:18px;z-index:5;pointer-events:none;opacity:.25}
+.corner.tl{top:68px;left:8px;border-top:1px solid #fff;border-left:1px solid #fff}
+.corner.tr{top:68px;right:8px;border-top:1px solid #fff;border-right:1px solid #fff}
+.corner.bl{bottom:8px;left:8px;border-bottom:1px solid #fff;border-left:1px solid #fff}
+.corner.br{bottom:8px;right:8px;border-bottom:1px solid #fff;border-right:1px solid #fff}
+.wrap{position:relative;z-index:2}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;background:rgba(0,0,0,.75);border-bottom:1px solid #1a1a1a;backdrop-filter:blur(20px);position:sticky;top:0;z-index:100}
+.logo{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;letter-spacing:6px;animation:flicker 7s infinite}
+@keyframes flicker{0%,94%,100%{opacity:1}95%{opacity:.5}97%{opacity:1}98%{opacity:.3}}
+.nav-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nb{background:none;border:1px solid #1a1a1a;color:#444;font-family:'Space Mono';font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.nb::before{content:'';position:absolute;left:-100%;top:0;width:100%;height:100%;background:#fff;opacity:.05;transition:.3s}
+.nb:hover::before{left:0}
+.nb:hover{border-color:#666;color:#fff}
+.nb.act{border-color:#fff;color:#fff}
+.nb.cta{border-color:#fff;color:#000;background:#fff;font-weight:700}
+.nb.cta:hover{background:#ddd}
+.user-pill{display:none;align-items:center;gap:8px;border:1px solid #1f1f1f;padding:5px 14px;font-size:10px;letter-spacing:2px;color:#555}
+.user-pill.show{display:flex}
+.user-dot{width:6px;height:6px;border-radius:50%;background:#3dff3d;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* HERO */
+.hero{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 2rem;position:relative}
+.hero-tag{font-size:10px;letter-spacing:6px;color:#2a2a2a;border:1px solid #151515;padding:6px 20px;margin-bottom:32px;animation:fadeUp .8s ease both;text-transform:uppercase}
+.hero-title{font-family:'Orbitron',monospace;font-size:clamp(50px,11vw,120px);font-weight:900;line-height:.9;letter-spacing:2px;animation:fadeUp .8s .15s ease both}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;opacity:.8}
+.glitch::before{animation:g1 4s infinite;clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%)}
+.glitch::after{animation:g2 4s infinite;clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%)}
+@keyframes g1{0%,90%,100%{transform:translate(0)}91%{transform:translate(-4px,1px)}93%{transform:translate(4px,-1px)}}
+@keyframes g2{0%,90%,100%{transform:translate(0)}92%{transform:translate(4px,-1px)}94%{transform:translate(-4px,1px)}}
+.hline{width:60px;height:1px;background:#fff;margin:24px auto;animation:expand .8s .3s ease both}
+@keyframes expand{from{width:0;opacity:0}to{width:60px;opacity:1}}
+.hero-sub{font-size:10px;letter-spacing:5px;color:#333;text-transform:uppercase;margin-bottom:48px;animation:fadeUp .8s .4s ease both;min-height:14px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s .5s ease both}
+.btn-m{padding:14px 40px;background:#fff;color:#000;font-family:'Orbitron';font-size:11px;font-weight:700;letter-spacing:3px;border:none;cursor:pointer;transition:.2s;text-transform:uppercase;position:relative;overflow:hidden}
+.btn-m::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%);transition:.4s}
+.btn-m:hover::after{transform:translateX(100%)}
+.btn-m:hover{background:#ddd;transform:scale(1.03)}
+.btn-o{padding:14px 40px;background:transparent;color:#333;font-family:'Orbitron';font-size:11px;letter-spacing:3px;border:1px solid #222;cursor:pointer;transition:.2s;text-transform:uppercase}
+.btn-o:hover{border-color:#666;color:#666}
+.scroll-ind{position:absolute;bottom:28px;font-size:9px;letter-spacing:4px;color:#1f1f1f;animation:bob 2s infinite,fadeUp .8s .8s both;text-transform:uppercase}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:#111;border-top:1px solid #111;border-bottom:1px solid #111}
+.stat{background:#000;padding:28px 16px;text-align:center;position:relative;overflow:hidden;transition:.3s}
+.stat:hover{background:#060606}
+.stat::before{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:#fff;transition:.4s}
+.stat:hover::before{width:100%}
+.stat-n{font-family:'Orbitron',monospace;font-size:30px;font-weight:900;display:block}
+.stat-l{font-size:9px;letter-spacing:3px;color:#2a2a2a;margin-top:6px;text-transform:uppercase}
+
+/* SECTION */
+.sec{padding:80px 2rem;max-width:860px;margin:0 auto}
+.sec-eye{font-size:9px;letter-spacing:4px;color:#222;text-transform:uppercase;margin-bottom:10px}
+.sec-h{font-family:'Orbitron',monospace;font-size:clamp(22px,4vw,40px);font-weight:900;margin-bottom:12px}
+.sec-p{font-size:11px;color:#444;line-height:2;letter-spacing:.5px}
+.hl{height:1px;background:#0d0d0d}
+
+/* SUPPORT BOX */
+.sup-box{background:#080808;border:1px solid #1a1a1a;padding:48px;text-align:center;position:relative;overflow:hidden;margin-top:40px;transition:.3s}
+.sup-box:hover{border-color:#2a2a2a}
+.sup-box::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:1px;background:linear-gradient(90deg,transparent,#fff4,transparent);animation:sweep 4s linear infinite}
+@keyframes sweep{from{left:-100%}to{left:100%}}
+.sup-box::after{content:'';position:absolute;bottom:0;right:-100%;width:100%;height:1px;background:linear-gradient(90deg,transparent,#fff2,transparent);animation:sweep 4s 2s linear infinite}
+.sup-icon{font-size:40px;display:block;margin-bottom:20px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.sup-title{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;margin-bottom:12px}
+.sup-dm{font-size:11px;color:#444;line-height:2;margin-bottom:28px}
+.sup-dm strong{color:#777;font-size:14px;display:block;margin-top:4px;letter-spacing:2px}
+.tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.tag{font-size:9px;letter-spacing:2px;color:#222;border:1px solid #111;padding:4px 12px;text-transform:uppercase;transition:.2s}
+.tag:hover{border-color:#333;color:#555}
+
+/* PLANS */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:1px;background:#111;border:1px solid #111;margin-top:40px}
+.plan{background:#000;padding:32px 22px;transition:.3s;position:relative;overflow:hidden}
+.plan::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#ffffff03,transparent);opacity:0;transition:.3s}
+.plan:hover::before{opacity:1}
+.plan:hover{background:#060606}
+.plan.hot{background:#090909}
+.plan.hot::after{content:'BEST';position:absolute;top:0;right:0;background:#fff;color:#000;font-family:'Orbitron';font-size:8px;font-weight:900;letter-spacing:2px;padding:4px 10px}
+.pl{font-size:9px;letter-spacing:3px;color:#2a2a2a;text-transform:uppercase;margin-bottom:12px}
+.pp{font-family:'Orbitron',monospace;font-size:34px;font-weight:900;margin-bottom:3px}
+.pp small{font-size:14px;font-weight:400;color:#333;font-family:'Space Mono'}
+.pc{font-size:9px;color:#2a2a2a;letter-spacing:2px;margin-bottom:22px}
+.pf{list-style:none;margin-bottom:24px}
+.pf li{font-size:11px;color:#333;padding:6px 0;border-bottom:1px solid #0a0a0a;display:flex;gap:8px}
+.pf li::before{content:'›';color:#444}
+.pb{width:100%;padding:10px;background:transparent;border:1px solid #1a1a1a;color:#444;font-family:'Orbitron';font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:.25s}
+.pb:hover,.plan.hot .pb{color:#000;border-color:#fff;background:#fff}
+
+/* DASHBOARD */
+.dash-header{background:#080808;border-bottom:1px solid #1a1a1a;padding:20px 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.dash-title{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;letter-spacing:3px}
+.dash-title span{color:#444}
+.dash-tier{font-size:9px;letter-spacing:3px;color:#333;margin-top:4px;text-transform:uppercase}
+.dash-body{padding:2rem;max-width:900px;margin:0 auto}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:#111;border:1px solid #111;margin-bottom:2rem}
+.ds{background:#000;padding:20px 16px;text-align:center;transition:.2s}
+.ds:hover{background:#060606}
+.ds-n{font-family:'Orbitron',monospace;font-size:26px;font-weight:900}
+.ds-l{font-size:9px;letter-spacing:2px;color:#2a2a2a;margin-top:4px;text-transform:uppercase}
+.dash-sec{font-family:'Orbitron',monospace;font-size:14px;letter-spacing:3px;margin-bottom:14px;color:#444;text-transform:uppercase}
+.trial-bar{background:#080808;border:1px solid #1a1a1a;padding:14px 18px;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:relative;overflow:hidden}
+.trial-bar::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:1px;background:linear-gradient(90deg,transparent,#fff3,transparent);animation:sweep 5s linear infinite}
+.trial-bar p{font-size:10px;color:#333;letter-spacing:1px}
+.trial-bar strong{color:#888}
+.t-prog{flex:1;min-width:80px;height:2px;background:#111;position:relative}
+.t-fill{height:100%;background:#fff;width:33%;transition:width 1s}
+.activity-log{background:#050505;border:1px solid #111;padding:16px;font-family:'Share Tech Mono',monospace;font-size:10px;max-height:140px;overflow-y:auto;margin-top:1rem}
+.log-l{color:#222;line-height:1.8;transition:.3s}
+.log-l.new{color:#3dff3d;animation:fadeUp .4s}
+.logout-btn{background:none;border:1px solid #1a1a1a;color:#333;font-family:'Space Mono';font-size:10px;letter-spacing:2px;padding:7px 16px;cursor:pointer;transition:.2s;text-transform:uppercase}
+.logout-btn:hover{border-color:#fff;color:#fff}
+
+/* MODAL */
+.mbg{display:none;position:fixed;inset:0;background:#000000f0;z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.mbg.open{display:flex;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.mbox{background:#050505;border:1px solid #1f1f1f;padding:44px;width:100%;max-width:440px;position:relative;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mbox::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#fff5,transparent)}
+.mx{position:absolute;top:14px;right:18px;background:none;border:none;color:#333;font-size:16px;cursor:pointer;font-family:'Space Mono';transition:.2s}
+.mx:hover{color:#fff}
+.mt{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;letter-spacing:2px;margin-bottom:4px}
+.mn{font-size:9px;letter-spacing:3px;color:#2a2a2a;margin-bottom:28px;text-transform:uppercase}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:9px;letter-spacing:3px;color:#2a2a2a;text-transform:uppercase;margin-bottom:7px}
+.fg input,.fg textarea{width:100%;background:#000;border:1px solid #151515;color:#fff;font-family:'Share Tech Mono',monospace;font-size:12px;padding:10px 12px;outline:none;transition:.2s;resize:none}
+.fg input:focus,.fg textarea:focus{border-color:#444}
+.fg input::placeholder,.fg textarea::placeholder{color:#1f1f1f}
+.rbtn{width:100%;padding:13px;background:#fff;border:none;color:#000;font-family:'Orbitron';font-size:11px;font-weight:900;letter-spacing:4px;text-transform:uppercase;cursor:pointer;margin-top:6px;transition:.2s;position:relative;overflow:hidden}
+.rbtn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.1),transparent);transform:translateX(-100%);transition:.4s}
+.rbtn:hover::after{transform:translateX(100%)}
+.rbtn:hover{background:#e0e0e0}
+.rbtn:disabled{background:#111;color:#333;cursor:not-allowed}
+.tab-row{display:flex;gap:0;margin-bottom:24px;border-bottom:1px solid #1a1a1a}
+.tab{flex:1;padding:10px;background:none;border:none;color:#333;font-family:'Orbitron';font-size:10px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:.2s;text-transform:uppercase;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:#888}
+.tab.on{color:#fff;border-bottom-color:#fff}
+.st{display:none;margin-top:12px;padding:12px;font-size:10px;line-height:1.8;letter-spacing:.5px;white-space:pre-wrap;font-family:'Share Tech Mono',monospace}
+.st.ok{background:#001500;border:1px solid #0a3a0a;color:#3dff3d}
+.st.err{background:#150000;border:1px solid #3a0a0a;color:#ff4444}
+.st.inf{background:#080808;border:1px solid #151515;color:#333}
+.sw-link{text-align:center;margin-top:14px;font-size:10px;color:#2a2a2a;cursor:pointer;letter-spacing:1px;transition:.2s}
+.sw-link:hover{color:#666}
+.sw-link span{text-decoration:underline}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:#fff;color:#000;font-family:'Orbitron';font-size:10px;font-weight:700;letter-spacing:3px;padding:12px 24px;z-index:999;transform:translateY(60px);opacity:0;transition:.35s;text-transform:uppercase}
+.toast.on{transform:translateY(0);opacity:1}
+
+/* FOOTER */
+footer{padding:40px 2rem;border-top:1px solid #0d0d0d;text-align:center}
+.fl{font-family:'Orbitron',monospace;font-size:14px;font-weight:900;letter-spacing:8px;color:#111;margin-bottom:8px;animation:flicker 7s infinite}
+.fc{font-size:9px;letter-spacing:4px;color:#1f1f1f;text-transform:uppercase}
+.fc span{color:#2a2a2a}
+</style>
+
+<canvas id="bg"></canvas>
+<div class="scanlines"></div>
+<div class="vig"></div>
+<div id="cur"></div>
+<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+
+<div class="wrap">
+<nav>
+  <div class="logo">APE<span style="color:#222">SEC</span></div>
+  <div class="nav-r">
+    <button class="nb act" onclick="goPage('home',this)">Home</button>
+    <button class="nb" onclick="goPage('pricing',this)">Pricing</button>
+    <button class="nb" onclick="goPage('support',this)">Support</button>
+    <div class="user-pill" id="upill"><div class="user-dot"></div><span id="upill-name">user</span></div>
+    <button class="nb" id="nav-login-btn" onclick="openAuth('login')">Login</button>
+    <button class="nb cta" id="nav-reg-btn" onclick="openAuth('register')">Register</button>
+    <button class="nb" id="nav-dash-btn" style="display:none" onclick="goPage('dashboard',null)">Dashboard</button>
+    <button class="nb" id="nav-logout-btn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="hero">
+    <div class="hero-tag">// Authorized Access Only //</div>
+    <div class="hero-title"><div class="glitch" data-text="APE">APE</div><span style="color:#1a1a1a">SEC</span></div>
+    <div class="hline"></div>
+    <div class="hero-sub" id="typed">&nbsp;</div>
+    <div class="hero-btns">
+      <button class="btn-m" onclick="openAuth('register')">Get Access</button>
+      <button class="btn-o" onclick="goPage('pricing',null)">View Plans</button>
+    </div>
+    <div class="scroll-ind">↓ scroll</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><span class="stat-n" id="c1">0</span><div class="stat-l">Day Free Trial</div></div>
+    <div class="stat"><span class="stat-n" id="c2">0</span><div class="stat-l">Alt Protected</div></div>
+    <div class="stat"><span class="stat-n" id="c3">0</span><div class="stat-l">Uptime</div></div>
+    <div class="stat"><span class="stat-n" id="c4">0</span><div class="stat-l">Support</div></div>
+  </div>
+  <div class="sec" style="text-align:center">
+    <div class="sec-eye">// Protocol</div>
+    <div class="sec-h">Built for ApeSec</div>
+    <p class="sec-p" style="margin:0 auto;max-width:480px">Premium game services with elite-level access control. Every account verified. Every IP logged. No alts. No bypasses. No exceptions.</p>
+    <div class="sup-box" style="max-width:500px;margin:40px auto 0">
+      <span class="sup-icon">💬</span>
+      <div class="sup-title">Need Support?</div>
+      <div class="sup-dm">All support via Discord<strong>DM <span style="letter-spacing:1px;color:#888">@[username]</span> to continue</strong></div>
+      <button class="btn-m" onclick="openSup()">Send Message</button>
+      <div class="tags"><span class="tag">Response &lt;1hr</span><span class="tag">IP Verified</span><span class="tag">Game Services</span></div>
+    </div>
+  </div>
+  <div class="hl"></div>
+  <footer><div class="fl">APESEC</div><div class="fc">Made by <span>Washer</span> &amp; <span>Livi</span></div></footer>
+</div>
+
+<!-- PRICING -->
+<div id="pricing" class="page">
+  <div class="sec" style="max-width:960px">
+    <div class="sec-eye">// Plans</div>
+    <div class="sec-h">Choose Access Level</div>
+    <p class="sec-p">All plans include full service access. Upgrade anytime.</p>
+    <div class="plans">
+      <div class="plan"><div class="pl">Trial</div><div class="pp">FREE</div><div class="pc">3 days only</div><ul class="pf"><li>Full access</li><li>IP alt protection</li><li>Discord support</li><li>3-day limit</li></ul><button class="pb" onclick="openAuth('register')">Start Free</button></div>
+      <div class="plan hot"><div class="pl">Monthly</div><div class="pp">$5<small>.40</small></div><div class="pc">per month</div><ul class="pf"><li>Full access</li><li>IP protection</li><li>Priority support</li><li>No limits</li></ul><button class="pb" onclick="openAuth('register')">Get Monthly</button></div>
+      <div class="plan"><div class="pl">Yearly</div><div class="pp">$49</div><div class="pc">per year · save 25%</div><ul class="pf"><li>Everything monthly</li><li>Early access</li><li>Dedicated support</li><li>12 months</li></ul><button class="pb" onclick="openAuth('register')">Get Yearly</button></div>
+      <div class="plan"><div class="pl">Lifetime</div><div class="pp">$149</div><div class="pc">one time · forever</div><ul class="pf"><li>All current tools</li><li>All future tools</li><li>VIP Discord</li><li>Permanent</li></ul><button class="pb" onclick="openAuth('register')">Go Permanent</button></div>
+    </div>
+  </div>
+  <footer><div class="fl">APESEC</div><div class="fc">Made by <span>Washer</span> &amp; <span>Livi</span></div></footer>
+</div>
+
+<!-- SUPPORT PAGE -->
+<div id="support" class="page">
+  <div class="sec" style="text-align:center">
+    <div class="sec-eye">// Help</div>
+    <div class="sec-h">Support</div>
+    <div class="sup-box" style="max-width:500px;margin:40px auto 0">
+      <span class="sup-icon">💬</span>
+      <div class="sup-title">Get In Touch</div>
+      <div class="sup-dm">All support handled via Discord<strong>DM <span style="color:#888">@[username]</span> to continue</strong></div>
+      <button class="btn-m" onclick="openSup()">💬 Send Message</button>
+      <div class="tags"><span class="tag">ApeSec</span><span class="tag">24/7</span><span class="tag">IP Verified</span></div>
+    </div>
+  </div>
+  <footer><div class="fl">APESEC</div><div class="fc">Made by <span>Washer</span> &amp; <span>Livi</span></div></footer>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">WELCOME, <span id="dash-user">USER</span></div>
+      <div class="dash-tier" id="dash-tier">Plan: Trial · Day 1 of 3</div>
+    </div>
+    <button class="logout-btn" onclick="logout()">⏏ Logout</button>
+  </div>
+  <div class="dash-body">
+    <div class="trial-bar">
+      <p>⏱ Trial expires in <strong>2 days</strong> — upgrade to keep access</p>
+      <div class="t-prog"><div class="t-fill"></div></div>
+      <button class="nb" style="white-space:nowrap;border-color:#fff;color:#fff" onclick="goPage('pricing',null)">Upgrade</button>
+    </div>
+    <div class="dash-stats">
+      <div class="ds"><div class="ds-n">3</div><div class="ds-l">Days Remaining</div></div>
+      <div class="ds"><div class="ds-n" id="d-wh">0</div><div class="ds-l">Webhooks Sent</div></div>
+      <div class="ds"><div class="ds-n" id="d-ip">0</div><div class="ds-l">IP Events</div></div>
+      <div class="ds"><div class="ds-n">ACTIVE</div><div class="ds-l">Alt Protection</div></div>
+    </div>
+    <div class="dash-sec">// Activity Log</div>
+    <div class="activity-log" id="alog">
+      <div class="log-l">// No activity yet</div>
+    </div>
+    <div style="margin-top:1.5rem;padding:20px;background:#080808;border:1px solid #111;text-align:center">
+      <div style="font-size:9px;letter-spacing:3px;color:#2a2a2a;margin-bottom:8px;text-transform:uppercase">// Service Access</div>
+      <div style="font-family:'Orbitron',monospace;font-size:15px;color:#444;margin-bottom:12px">Need service?</div>
+      <div style="font-size:11px;color:#333;margin-bottom:16px">DM <strong style="color:#666">@[username]</strong> on Discord to continue</div>
+      <button class="btn-m" onclick="openSup()">💬 Contact Staff</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="mbg" id="auth-modal" onclick="closeO(event,'auth-modal')">
+  <div class="mbox">
+    <button class="mx" onclick="cm('auth-modal')">✕</button>
+    <div class="tab-row">
+      <button class="tab on" id="tab-reg" onclick="switchTab('register')">Register</button>
+      <button class="tab" id="tab-log" onclick="switchTab('login')">Login</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register">
+      <div class="mt">Create Account</div>
+      <div class="mn">// IP logged · alt protection active</div>
+      <div class="fg"><label>Username</label><input id="ru" type="text" placeholder="apesec_user" maxlength="24"></div>
+      <div class="fg"><label>Email</label><input id="re" type="email" placeholder="you@email.com"></div>
+      <div class="fg"><label>Password</label><input id="rp" type="password" placeholder="••••••••"></div>
+      <button class="rbtn" id="reg-btn" onclick="doReg()">⚡ Register</button>
+      <div class="st" id="reg-st"></div>
+      <div class="sw-link" onclick="switchTab('login')">Already have an account? <span>Login</span></div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login" style="display:none">
+      <div class="mt">Login</div>
+      <div class="mn">// Access your account</div>
+      <div class="fg"><label>Username or Email</label><input id="lu" type="text" placeholder="username or email"></div>
+      <div class="fg"><label>Password</label><input id="lp" type="password" placeholder="••••••••"></div>
+      <button class="rbtn" id="log-btn" onclick="doLogin()">→ Login</button>
+      <div class="st" id="log-st"></div>
+      <div class="sw-link" onclick="switchTab('register')">No account? <span>Register</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT MODAL -->
+<div class="mbg" id="sup-modal" onclick="closeO(event,'sup-modal')">
+  <div class="mbox">
+    <button class="mx" onclick="cm('sup-modal')">✕</button>
+    <div class="mt">Support Message</div>
+    <div class="mn">// Sent directly to staff</div>
+    <div class="fg"><label>Your Username</label><input id="su" type="text" placeholder="your_username"></div>
+    <div class="fg"><label>Message</label><textarea id="smsg" rows="3" placeholder="Describe your issue..."></textarea></div>
+    <button class="rbtn" onclick="doSup()">💬 Send to Staff</button>
+    <div class="st" id="sup-st"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX-8+'px';cur.style.top=e.clientY-8+'px'});
+document.addEventListener('mousedown',()=>cur.style.transform='scale(2)');
+document.addEventListener('mouseup',()=>cur.style.transform='scale(1)');
+
+// ── CANVAS ──
+const cv=document.getElementById('bg'),ctx=cv.getContext('2d');
+let W,H,pts=[],mouse={x:-999,y:-999};
+function rsz(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
+  pts=Array.from({length:80},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.4+.4}))}
+rsz();window.addEventListener('resize',rsz);
+document.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.sqrt(dx*dx+dy*dy);if(d<100){p.x+=dx/d*.8;p.y+=dy/d*.8}});
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<130){ctx.strokeStyle=`rgba(255,255,255,${.12*(1-d/130)})`;ctx.lineWidth=.4;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke()}}
+  pts.forEach(p=>{ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()});
+  requestAnimationFrame(draw)}
+draw();
+
+// ── TYPEWRITER ──
+const phrases=['Premium Game Services.','No Alts. No Bypasses.','IP Verified Access.','Built for ApeSec.'];
+let pi=0,ci=0,del=false;
+function type(){const el=document.getElementById('typed');if(!el)return;const ph=phrases[pi];
+  if(!del){el.textContent=ph.slice(0,++ci);if(ci===ph.length){del=true;setTimeout(type,1800);return}}
+  else{el.textContent=ph.slice(0,--ci);if(ci===0){del=false;pi=(pi+1)%phrases.length}}
+  setTimeout(type,del?40:80)}
+setTimeout(type,600);
+
+// ── COUNT UP ──
+function countTo(id,target,suf,dur){const el=document.getElementById(id);let s=0;const step=target/(dur/16);
+  const iv=setInterval(()=>{s=Math.min(s+step,target);el.textContent=Math.round(s)+(suf||'');if(s>=target)clearInterval(iv)},16)}
+setTimeout(()=>{countTo('c1',3,'');countTo('c2',100,'%');countTo('c3',99,'%');countTo('c4',24,'h')},400);
+
+// ── NAV ──
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));btn.classList.add('act')}}
+
+// ── MODALS ──
+function openAuth(tab){document.getElementById('auth-modal').classList.add('open');switchTab(tab)}
+function openSup(){document.getElementById('sup-modal').classList.add('open')}
+function cm(id){document.getElementById(id).classList.remove('open')}
+function closeO(e,id){if(e.target.id===id)cm(id)}
+function switchTab(t){
+  document.getElementById('form-register').style.display=t==='register'?'block':'none';
+  document.getElementById('form-login').style.display=t==='login'?'block':'none';
+  document.getElementById('tab-reg').classList.toggle('on',t==='register');
+  document.getElementById('tab-log').classList.toggle('on',t==='login')}
+
+// ── TOAST ──
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)}
+
+// ── WEBHOOK ──
+const WH='https://discord.com/api/webhooks/1497741122653388851/SXEGyvruaXuXFlhflOfofCM2ywzmQ0bHRpi2Tzeij9HKepYMy9fsO-38RdRt7gJckRYf';
+async function sendWH(type,user,email,ip,extra){
+  const ts=new Date().toISOString();
+  const map={REG:{title:'🆕 New Registration',color:3092271},DUP:{title:'🚫 Duplicate IP — Blacklisted',color:16711680},ALT:{title:'⚠️ Alt Account Detected',color:16711680},SUP:{title:'💬 Support Message',color:3447003},LOGIN:{title:'🔑 User Login',color:1752220}};
+  const m=map[type]||{title:type,color:0};
+  const fields=[{name:'👤 User',value:'`'+(user||'—')+'`',inline:true},{name:'📧 Email/Msg',value:'`'+(email||extra||'—')+'`',inline:true},{name:'🌐 IP',value:'`'+ip+'`',inline:true},{name:'🕐 Time',value:'`'+ts+'`',inline:false}];
+  try{const r=await fetch(WH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'ApeSec System',embeds:[{title:m.title,color:m.color,fields,footer:{text:'ApeSec • Alt Protection System'},timestamp:ts}]})});return r.ok||r.status===204}catch{return false}}
+
+// ── STORAGE HELPERS ──
+const BAN='aps_banned',REGS='aps_accounts',SES='aps_session';
+const getBanned=()=>{try{return JSON.parse(localStorage.getItem(BAN)||'[]')}catch{return[]}};
+const getAccounts=()=>{try{return JSON.parse(localStorage.getItem(REGS)||'[]')}catch{return[]}};
+const saveAccounts=a=>localStorage.setItem(REGS,JSON.stringify(a));
+const banIP=ip=>{const b=getBanned();if(!b.includes(ip)){b.push(ip);localStorage.setItem(BAN,JSON.stringify(b))}};
+const getSession=()=>{try{return JSON.parse(sessionStorage.getItem(SES)||'null')}catch{return null}};
+const setSession=u=>sessionStorage.setItem(SES,JSON.stringify(u));
+const clearSession=()=>sessionStorage.removeItem(SES);
+
+async function getIP(){try{return(await(await fetch('https://api64.ipify.org?format=json')).json()).ip||'Unknown'}catch{return'Unknown'}}
+
+// ── ACTIVITY LOG ──
+let whCount=0,ipCount=0;
+function addLog(msg){
+  const log=document.getElementById('alog');
+  const first=log.querySelector('.log-l');
+  if(first&&first.textContent.includes('No activity'))log.innerHTML='';
+  const d=document.createElement('div');d.className='log-l new';
+  d.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+  log.insertBefore(d,log.firstChild);
+  if(log.children.length>30)log.removeChild(log.lastChild)}
+
+// ── UI STATE ──
+function setLoggedIn(acc){
+  document.getElementById('upill').classList.add('show');
+  document.getElementById('upill-name').textContent=acc.username;
+  document.getElementById('nav-login-btn').style.display='none';
+  document.getElementById('nav-reg-btn').style.display='none';
+  document.getElementById('nav-dash-btn').style.display='';
+  document.getElementById('nav-logout-btn').style.display='';
+  document.getElementById('dash-user').textContent=acc.username.toUpperCase();
+  document.getElementById('dash-tier').textContent='Plan: Trial · IP: '+acc.ip;}
+function setLoggedOut(){
+  document.getElementById('upill').classList.remove('show');
+  document.getElementById('nav-login-btn').style.display='';
+  document.getElementById('nav-reg-btn').style.display='';
+  document.getElementById('nav-dash-btn').style.display='none';
+  document.getElementById('nav-logout-btn').style.display='none';}
+
+// ── REGISTER ──
+async function doReg(){
+  const user=document.getElementById('ru').value.trim();
+  const email=document.getElementById('re').value.trim();
+  const pass=document.getElementById('rp').value;
+  const st=document.getElementById('reg-st');const btn=document.getElementById('reg-btn');
+  if(!user||!email||!pass){st.className='st err';st.style.display='block';st.textContent='[ERROR] All fields required.';return}
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){st.className='st err';st.style.display='block';st.textContent='[ERROR] Invalid email.';return}
+  btn.disabled=true;btn.textContent='Verifying...';
+  st.className='st inf';st.style.display='block';st.textContent='// Fetching IP...\n// Running alt check...';
+  const ip=await getIP();
+  const banned=getBanned();
+  if(banned.includes(ip)){
+    st.className='st err';st.textContent='[BLOCKED] This IP is blacklisted.\nAlt account detected.\nContact support to appeal.';
+    btn.disabled=false;btn.textContent='⚡ Register';sendWH('ALT',user,email,ip);return}
+  const accounts=getAccounts();
+  if(accounts.find(a=>a.ip===ip)){
+    st.className='st err';st.textContent='[BLOCKED] Account already exists from this IP.\nIP has been blacklisted.\nContact support to appeal.';
+    banIP(ip);btn.disabled=false;btn.textContent='⚡ Register';sendWH('DUP',user,email,ip);return}
+  if(accounts.find(a=>a.username.toLowerCase()===user.toLowerCase())){
+    st.className='st err';st.textContent='[ERROR] Username already taken.';
+    btn.disabled=false;btn.textContent='⚡ Register';return}
+  if(accounts.find(a=>a.email.toLowerCase()===email.toLowerCase())){
+    st.className='st err';st.textContent='[ERROR] Email already registered.';
+    btn.disabled=false;btn.textContent='⚡ Register';return}
+  const newAcc={username:user,email,password:btoa(pass),ip,plan:'Trial',joined:new Date().toISOString()};
+  accounts.push(newAcc);saveAccounts(accounts);
+  const ok=await sendWH('REG',user,email,ip);
+  st.className='st ok';
+  st.textContent='[SUCCESS] Account created!\nUser: '+user+'\nEmail: '+email+'\nIP: '+ip+'\nPlan: Trial (3 Days)\nAlt Protection: ACTIVE'+(ok?'\nWebhook: Delivered':'\nWebhook: Failed');
+  btn.textContent='✓ Done';
+  setSession(newAcc);setLoggedIn(newAcc);
+  toast('Welcome to ApeSec, '+user+'!');
+  addLog('New account registered: '+user+' | IP: '+ip);
+  whCount++;ipCount++;
+  document.getElementById('d-wh').textContent=whCount;
+  document.getElementById('d-ip').textContent=ipCount;
+  setTimeout(()=>{cm('auth-modal');goPage('dashboard',null)},1800)}
+
+// ── LOGIN ──
+async function doLogin(){
+  const ident=document.getElementById('lu').value.trim();
+  const pass=document.getElementById('lp').value;
+  const st=document.getElementById('log-st');const btn=document.getElementById('log-btn');
+  if(!ident||!pass){st.className='st err';st.style.display='block';st.textContent='[ERROR] All fields required.';return}
+  btn.disabled=true;btn.textContent='Authenticating...';
+  st.className='st inf';st.style.display='block';st.textContent='// Checking credentials...';
+  const ip=await getIP();
+  if(getBanned().includes(ip)){
+    st.className='st err';st.textContent='[BLOCKED] This IP is blacklisted.';
+    btn.disabled=false;btn.textContent='→ Login';return}
+  const accounts=getAccounts();
+  const acc=accounts.find(a=>(a.username.toLowerCase()===ident.toLowerCase()||a.email.toLowerCase()===ident.toLowerCase())&&a.password===btoa(pass));
+  if(!acc){
+    st.className='st err';st.textContent='[ERROR] Invalid credentials.';
+    btn.disabled=false;btn.textContent='→ Login';return}
+  st.className='st ok';st.textContent='[SUCCESS] Logged in as '+acc.username+'\nIP: '+ip+'\nPlan: '+acc.plan;
+  setSession(acc);setLoggedIn(acc);
+  sendWH('LOGIN',acc.username,acc.email,ip);
+  addLog('Login: '+acc.username+' | IP: '+ip);
+  whCount++;ipCount++;
+  document.getElementById('d-wh').textContent=whCount;
+  document.getElementById('d-ip').textContent=ipCount;
+  toast('Welcome back, '+acc.username+'!');
+  setTimeout(()=>{cm('auth-modal');goPage('dashboard',null)},1200)}
+
+// ── LOGOUT ──
+function logout(){clearSession();setLoggedOut();goPage('home',document.querySelector('.nb'));toast('Logged out.')}
+
+// ── SUPPORT ──
+async function doSup(){
+  const user=document.getElementById('su').value.trim();
+  const msg=document.getElementById('smsg').value.trim();
+  const st=document.getElementById('sup-st');
+  if(!user||!msg){st.className='st err';st.style.display='block';st.textContent='[ERROR] Fill in all fields.';return}
+  st.className='st inf';st.style.display='block';st.textContent='// Sending...';
+  const ip=await getIP();
+  const ok=await sendWH('SUP',user,msg,ip);
+  if(ok){st.className='st ok';st.textContent='[SENT] Message delivered to staff.\nWe will reply on Discord shortly.';toast('Message sent!')}
+  else{st.className='st err';st.textContent='[ERROR] Delivery failed. Please DM directly.'}}
+
+// ── RESTORE SESSION ──
+const saved=getSession();
+if(saved){setLoggedIn(saved)}
+</script>
